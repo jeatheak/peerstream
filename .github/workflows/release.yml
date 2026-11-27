@@ -1,0 +1,120 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+  # A manual run only prunes old releases; publishing always starts from a tag.
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  KEEP_RELEASES: 5
+
+jobs:
+  release:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check tag matches VERSION
+        id: version
+        run: |
+          version="$(tr -d '[:space:]' < internal/buildinfo/VERSION)"
+          tag="${GITHUB_REF_NAME#v}"
+          if [ "$version" != "$tag" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match internal/buildinfo/VERSION ($version)"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Test
+        run: |
+          go vet ./...
+          GOOS=windows GOARCH=amd64 go vet ./...
+          go test -race ./...
+          node --test tests/frontend.test.mjs
+
+      - name: Build
+        run: ./build.sh
+
+      - name: Package
+        id: package
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          ./dist/peerstream -version
+          mkdir -p release
+          cp dist/PeerStream.exe "release/PeerStream-${VERSION}-windows-amd64.exe"
+          cp dist/peerstream "release/peerstream-${VERSION}-linux-amd64"
+          cp dist/peerstream-server-armv7 "release/peerstream-server-${VERSION}-linux-armv7"
+          chmod +x release/peerstream-*
+          (cd release && sha256sum * > SHA256SUMS.txt)
+
+      - name: Release notes from CHANGELOG.md
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          awk -v v="$VERSION" '
+            index($0, "## [" v "]") == 1 { found = 1; next }
+            found && /^## \[/ { exit }
+            found { print }
+          ' CHANGELOG.md > notes.md
+          if [ ! -s notes.md ]; then
+            echo "::error::CHANGELOG.md has no section for [$VERSION]"
+            exit 1
+          fi
+          {
+            echo
+            echo "---"
+            echo
+            echo "> **Experimental software, made with AI assistance.** Use it only on networks you trust. See the README disclaimer."
+            echo
+            echo "Free for personal and noncommercial use under the PolyForm Noncommercial License 1.0.0. Contact the author before any commercial use."
+            echo
+            echo '```'
+            cat release/SHA256SUMS.txt
+            echo '```'
+          } >> notes.md
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" release/* \
+            --title "PeerStream $VERSION" \
+            --notes-file notes.md \
+            --verify-tag
+
+  cleanup:
+    needs: release
+    if: always() && (github.event_name == 'workflow_dispatch' || needs.release.result == 'success')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Keep only the newest releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release list --limit 200 --json tagName,createdAt \
+            --jq "sort_by(.createdAt) | reverse | .[${KEEP_RELEASES}:] | .[].tagName" |
+          while read -r tag; do
+            [ -n "$tag" ] || continue
+            echo "Deleting release and tag $tag"
+            gh release delete "$tag" --cleanup-tag --yes
+          done

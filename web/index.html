@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#0c1322" />
+    <title>PeerStream</title>
+    <link rel="icon" type="image/x-icon" href="/branding/peerstream.ico" />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <button class="brand" id="homeBtn" aria-label="PeerStream home">
+          <img
+            class="brand-banner"
+            src="/branding/peerstream-logo-banner.png"
+            alt="PeerStream — Direct. Fast. Yours."
+            width="2172"
+            height="724"
+          />
+        </button>
+      </header>
+      <main id="app"></main>
+      <footer class="footer">
+        <span>Private video and audio over your LAN <span id="appVersion"></span></span
+        ><span class="footer-links"
+          ><button id="changelogBtn" class="text-button">What&#39;s new</button
+          ><span class="dot-separator">·</span
+          ><button id="doctorBtn" class="text-button">Connection Doctor</button
+          ><span class="dot-separator">·</span
+          ><button id="settingsBtn" class="text-button">Settings</button></span
+        >
+      </footer>
+    </div>
+    <div id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

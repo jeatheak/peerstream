@@ -1,0 +1,17 @@
+{
+  "platform": "Linux amd64",
+  "startupExternalMs": [
+    7.67,
+    8.62,
+    7.94,
+    8.33,
+    7.84
+  ],
+  "startupMedianMs": 7.94,
+  "backendReadyInternalMs": 0,
+  "idleCPUPercentOver5Seconds": 0.0,
+  "idleRSSKiB": 6136,
+  "singleInstanceReuse": true,
+  "physicalMediaValidation": "Pending",
+  "abandonedSessionExitSeconds": 64.98
+}

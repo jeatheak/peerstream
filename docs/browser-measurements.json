@@ -1,0 +1,21 @@
+{
+  "platform": "Linux headless Chromium",
+  "syntheticMedia": false,
+  "startupCameraPermission": "prompt",
+  "frontendRenderedMs": 95,
+  "checks": [
+    "Embedded native modules load",
+    "Application version appears in the footer",
+    "Four quality choices are available and saved selection is restored",
+    "Original banner loads and executable icon is served",
+    "Startup does not request media",
+    "Idle diagnostics report unavailable metrics",
+    "Separate media tests display actual missing-device errors and RDP advice",
+    "Real HTTP pairing starts capture",
+    "Missing physical devices produce media failure",
+    "Doctor identifies media access failure",
+    "End session returns home",
+    "Remembered host stays idle after reload"
+  ],
+  "physicalMediaValidation": "Pending"
+}

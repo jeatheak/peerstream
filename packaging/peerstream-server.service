@@ -1,0 +1,23 @@
+[Unit]
+Description=PeerStream LAN signaling appliance
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=peerstream
+Group=peerstream
+Environment=PEERSTREAM_LISTEN=0.0.0.0:47393
+EnvironmentFile=-/etc/peerstream/server.conf
+ExecStart=/usr/local/bin/peerstream-server -listen ${PEERSTREAM_LISTEN}
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

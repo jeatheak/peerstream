@@ -1,0 +1,32 @@
+{
+  "syntheticMedia": true,
+  "pairingRequired": true,
+  "physicalMediaValidation": "Pending",
+  "checks": [
+    "Two actual browser peers negotiate direct WebRTC with synthetic devices",
+    "Hosting asks for a pairing choice with codes enabled by default",
+    "Fullscreen enters and exits while mute preserves video elements",
+    "Rehosting retains the pairing choice",
+    "PeerStream mDNS discovery supplies the host address",
+    "Call controls fit desktop, phone, landscape and short viewports",
+    "Idle polls and brief control outages do not flash media interruption warnings",
+    "Persistent signaling outages use one control-only warning while media remains connected",
+    "Client hangup rehosts with the same pairing choice and accepts a second call",
+    "Waiting, Join and Doctor controls fit 1460×665 windows",
+    "Local embedded Lucide icons and performance module load",
+    "Camera/mic toggles preserve video elements and update icons",
+    "Doctor preserves the playing audio/video element",
+    "Technical view shows browser capture/encoding/decoding and setup timing",
+    "Sender parameter caps are supported in Chromium",
+    "Details, scroll position and keyboard focus survive live refresh",
+    "Real synthetic display capture restores camera and preserves microphone/mute state",
+    "Latency history exports timestamped measurements as CSV",
+    "Text clipboard transfers bidirectionally over real WebRTC with explicit browser clipboard read/write and clears on new calls",
+    "Native control stays disabled on the unsupported Linux receiving desktop",
+    "Simulated Windows driver validates grant, real data-channel pointer/key/wheel events, Escape and share-stop revocation",
+    "Clipboard modal keeps actions visible, traps focus, closes with Escape, and preserves draft selection on peer updates",
+    "Remote input preserves key repeat and small trackpad deltas",
+    "Ending releases media elements on both peers",
+    "No application requests to external services and no browser runtime exceptions"
+  ]
+}
